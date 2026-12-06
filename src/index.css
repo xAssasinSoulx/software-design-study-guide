@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: 32 24 20;
+  --paper: 244 237 226;
+  --crimson: 148 27 47;
+  --gold: 154 112 46;
+  --pine: 27 92 68;
+  --line: 214 201 182;
+  --card: 255 251 245;
+}
+
+.dark {
+  --ink: 244 236 224;
+  --paper: 18 16 15;
+  --crimson: 232 112 122;
+  --gold: 214 170 92;
+  --pine: 132 196 164;
+  --line: 62 52 46;
+  --card: 32 27 24;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 100% -10%, rgb(var(--crimson) / 0.08), transparent 50%),
+    radial-gradient(900px 400px at -10% 0%, rgb(var(--gold) / 0.12), transparent 46%),
+    rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+::selection {
+  background: rgb(var(--crimson) / 0.22);
+}
+
+.panel {
+  background: rgb(var(--card));
+  border: 1px solid rgb(var(--line));
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 0 rgb(var(--line)), 0 18px 40px -28px rgb(0 0 0 / 0.55);
+}
+
+.kicker {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--crimson));
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--line));
+  padding: 0.45rem 0.9rem;
+  font-weight: 600;
+  background: rgb(var(--card));
+  color: rgb(var(--ink));
+}
+
+.btn:hover {
+  border-color: rgb(var(--gold));
+}
+
+.btn-primary {
+  background: rgb(var(--crimson));
+  border-color: rgb(var(--crimson));
+  color: #fffaf6;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.05);
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.8rem;
+  border: 1px solid rgb(var(--line));
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  padding: 0.55rem 0.75rem;
+}
+
+.field:focus {
+  outline: 2px solid rgb(var(--gold));
+  outline-offset: 1px;
+}
+
+pre,
+code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.prose p {
+  margin: 0.7rem 0;
+  line-height: 1.6;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgb(var(--gold));
+  outline-offset: 2px;
+}
