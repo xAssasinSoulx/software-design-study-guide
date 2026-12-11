@@ -8,7 +8,7 @@ export const NOTES: Record<ModuleId, NoteSection[]> = {
       blocks: [
         {
           type: "analogy",
-          text: "A class is the rubber stamp. An object is one stamped copy, with its own field values. The file name has to match the class name, and every class is an Object underneath (compare, clone, notify sit on Object).",
+          text: "A class is the rubber stamp. An object is one stamped copy, with its own field values. With javac, a public top-level class needs a matching source file name; package-private and nested classes need not have their own files. Object is the root of the class hierarchy (equals, clone, and notify are Object methods).",
         },
         {
           type: "p",
@@ -65,7 +65,7 @@ export const NOTES: Record<ModuleId, NoteSection[]> = {
           type: "bullets",
           items: [
             "Overriding replaces an inherited method with the same signature. A final method cannot be overridden.",
-            "Overloading is the same name with different signatures, inside one class. The compiler picks the overload. The runtime type picks the override.",
+            "Overloading uses the same name with different parameter lists; inherited methods can participate. The compiler picks the overload. The runtime type picks the override.",
             "Polymorphism, in the deck’s words, is “program in the general.” Bird b = new Parrot(); b.eat() runs the Parrot override when eat is overridden.",
           ],
         },
@@ -342,7 +342,7 @@ export const NOTES: Record<ModuleId, NoteSection[]> = {
           rows: [
             ["Singleton", "One instance, and a global access point.", "A second instance would be a bug or a waste. Logger, configuration.", "Static methods (Math). Those cannot be passed around or overridden."],
             ["Factory", "A superclass interface for creating objects; subclasses (or a parameter) change the concrete type.", "The caller must not name the concrete class. NameFactory returns FirstFirst or LastFirst.", "Abstract Factory is one level higher."],
-            ["Abstract Factory", "A factory that returns one of several factories, each producing a related family.", "Windows widgets must not be mixed with Mac widgets.", "Builder builds one complex object step by step."],
+            ["Abstract Factory", "An interface with creation methods for a family of related products; each concrete factory supplies one family.", "Windows widgets must not be mixed with Mac widgets.", "Builder builds one complex object step by step."],
             ["Builder", "Separate construction from representation so one process can build different results.", "Many optional parts, a fixed sequence of steps. Pizza: dough, then sauce, then topping.", "Factory chooses an implementation. Builder fills in parts, then build()."],
             ["Prototype", "Create objects by copying a prototypical instance.", "Building from scratch is slow or fiddly. Clone SwimData instead of re-reading the file.", "The process model also called Prototype. That one is about requirements, not clone()."],
           ],

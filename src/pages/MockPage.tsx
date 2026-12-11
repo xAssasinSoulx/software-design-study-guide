@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { SAMPLE_Q3 } from "../lib/prioritization";
+import { SNIPPETS } from "../lib/cfg";
+import { CfgSvg } from "../diagrams";
 import { QUESTIONS } from "../data/questions";
 
 const MCQ_IDS = ["q1-1", "q1-2", "q1-4", "uml-agg", "cr-b-vs-af", "te-re", "cf-path", "jm-heap-e"];
@@ -11,6 +14,7 @@ type MockState = {
   essays: Record<string, string>;
   checks: Record<string, boolean>;
   submitted: boolean;
+  submittedAt?: number;
 };
 
 const RUBRICS: { id: string; title: string; prompt: string; model: string; items: { id: string; text: string }[] }[] = [
@@ -30,8 +34,9 @@ const RUBRICS: { id: string; title: string; prompt: string; model: string; items
     id: "w2",
     title: "Written 2 — prioritization",
     prompt:
-      "Using the sample Q3 matrix (open the prioritization lab if you want the grid), give the total-coverage tie groups and say why additional coverage is the better strategy on that example.",
-    model: "TC2|TC3, TC5|TC6, TC1|TC4, TC7|TC8. Additional reaches full statement coverage with fewer tests. Old coverage can be stale after a revision.",
+      "Using the matrix below, give the total-coverage tie groups, explain why additional coverage can reach full coverage sooner on this example, and identify a risk of reusing coverage data after a code change.",
+    model:
+      "TC2|TC3, TC5|TC6, TC1|TC4, TC7|TC8. Additional reaches full statement coverage with fewer tests. Old coverage can be stale after a revision.",
     items: [
       { id: "w2a", text: "Total groups are the four pairs above, counts 5, 4, 3, 2." },
       { id: "w2b", text: "Additional is better because it covers every statement with fewer tests." },
@@ -41,23 +46,27 @@ const RUBRICS: { id: string; title: string; prompt: string; model: string; items
   {
     id: "w3",
     title: "Written 3 — CFG",
-    prompt: "For exp_by_squaring_iterative with x = 1 and n = 2, list the node path and name the six decision outcomes. What does the posted key write for the coverage?",
-    model: "Path 1-2-3-4-2-6-8. Outcomes: while true/false, even/odd, n < 0 / n ≥ 0. The key writes 1/6. The trace takes four of the six outcomes.",
+    prompt:
+      "For exp_by_squaring_iterative with x = 1 and n = 2, list the node path and name the six decision outcomes. Calculate decision-outcome coverage and explain any difference from the sample key.",
+    model:
+      "Path 1-2-3-4-2-6-8. Outcomes: while true/false, even/odd, n < 0 / n ≥ 0. The key writes 1/6. The trace takes four of the six outcomes.",
     items: [
       { id: "w3a", text: "Path is 1-2-3-4-2-6-8." },
       { id: "w3b", text: "The six outcomes are the three decisions, each both ways." },
-      { id: "w3c", text: "The posted key says 1/6." },
+      { id: "w3c", text: "Coverage is 4/6 (66.7%); the transcribed key’s 1/6 conflicts with the trace." },
     ],
   },
   {
     id: "w4",
     title: "Written 4 — JML",
-    prompt: "Write the posted postcondition that says sort leaves the array non-increasing, and say what \\old is for.",
-    model: "ensures \\forall int k, j; 0 <= k < j < arr.length; arr[k] >= arr[j]; \\old(E) is E’s value in the pre-state.",
+    prompt:
+      "Write a postcondition that says sort leaves the array non-increasing, explain \\old, and distinguish the caller’s precondition obligation from the method’s postcondition guarantee.",
+    model:
+      "ensures \\forall int k, j; 0 <= k < j < arr.length; arr[k] >= arr[j]; \\old(E) is E’s value in the pre-state. requires is the caller’s obligation; ensures is the guarantee on normal return when the precondition held.",
     items: [
       { id: "w4a", text: "The quantifier compares earlier indexes with later ones using >=." },
       { id: "w4b", text: "\\old means the pre-state." },
-      { id: "w4c", text: "requires is the caller’s obligation; a false precondition makes behaviour undefined." },
+      { id: "w4c", text: "requires is the caller’s obligation; a failed precondition means this specification provides no guarantee." },
     ],
   },
 ];
@@ -65,7 +74,28 @@ const RUBRICS: { id: string; title: string; prompt: string; model: string; items
 function load(): MockState | null {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as MockState) : null;
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    const record = (v: unknown) => v && typeof v === "object" && !Array.isArray(v);
+    if (
+      !value ||
+      !Number.isFinite(value.startedAt) ||
+      value.startedAt <= 0 ||
+      value.startedAt > Date.now() ||
+      typeof value.submitted !== "boolean" ||
+      !record(value.answers) ||
+      !record(value.essays) ||
+      !record(value.checks)
+    )
+      return null;
+    if (!Object.values(value.answers).every((v) => typeof v === "boolean" || (typeof v === "number" && Number.isInteger(v)))) return null;
+    if (
+      !Object.values(value.essays).every((v) => typeof v === "string") ||
+      !Object.values(value.checks).every((v) => typeof v === "boolean")
+    )
+      return null;
+    if (!Number.isFinite(value.submittedAt) || value.submittedAt < value.startedAt) delete value.submittedAt;
+    return value as MockState;
   } catch {
     return null;
   }
@@ -74,17 +104,28 @@ function load(): MockState | null {
 export function MockPage() {
   const [state, setState] = useState<MockState | null>(() => load());
   const [now, setNow] = useState(Date.now());
+  const [saved, setSaved] = useState(true);
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
   useEffect(() => {
-    if (state) localStorage.setItem(KEY, JSON.stringify(state));
+    try {
+      if (state) localStorage.setItem(KEY, JSON.stringify(state));
+      else localStorage.removeItem(KEY);
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
   }, [state]);
 
   const mcqs = useMemo(() => MCQ_IDS.map((id) => QUESTIONS.find((q) => q.id === id)!), []);
-  const remaining = state ? Math.max(0, state.startedAt + DURATION - now) : DURATION;
+  const remaining = state ? Math.max(0, state.startedAt + DURATION - (state.submittedAt ?? now)) : DURATION;
   const expired = Boolean(state && !state.submitted && remaining === 0);
+
+  useEffect(() => {
+    if (expired) setState((current) => (current ? { ...current, submitted: true, submittedAt: current.startedAt + DURATION } : current));
+  }, [expired]);
 
   function patch(partial: Partial<MockState>) {
     setState((current) => (current ? { ...current, ...partial } : current));
@@ -93,7 +134,8 @@ export function MockPage() {
   const mcqCorrect = state ? mcqs.filter((q) => state.answers[q.id] === q.answer).length : 0;
   const checks = RUBRICS.flatMap((r) => r.items);
   const checksOn = state ? checks.filter((item) => state.checks[item.id]).length : 0;
-  const score = state?.submitted || expired ? Math.round(0.1 * (mcqCorrect / mcqs.length) * 100 + 0.9 * (checksOn / checks.length) * 100) : null;
+  const score =
+    state?.submitted || expired ? Math.round(0.1 * (mcqCorrect / mcqs.length) * 100 + 0.9 * (checksOn / checks.length) * 100) : null;
 
   return (
     <div className="grid gap-4">
@@ -102,18 +144,33 @@ export function MockPage() {
           <p className="kicker">Closed book · LAS C shape · 40% weight in the course, not in this score</p>
           <h1 className="font-serif text-4xl">Mock final</h1>
           <p className="text-ink/75 max-w-2xl">
-            120 minutes. Section A is about 10% (eight short questions). Section B is about 90% (four written prompts). Grade the written section yourself against the model and the rubric.
+            120 minutes. Section A is about 10% (eight short questions). Section B is about 90% (four written prompts). Grade the written
+            section yourself against the model and the rubric.
           </p>
         </div>
-        <p className="fixed top-20 right-6 z-30 font-mono text-2xl rounded-full border border-line bg-card px-4 py-1 shadow-card" aria-live="polite">
+        <p className="font-mono text-2xl rounded-full border border-line bg-card px-4 py-1 shadow-card" aria-label="Time remaining">
           {format(remaining)}
         </p>
       </header>
+      {!saved && (
+        <p role="status" className="panel p-3">
+          Your browser could not save this attempt. Keep this tab open to retain your answers.
+        </p>
+      )}
+      {state?.submitted && (
+        <p role="status" className="panel p-3">
+          Attempt locked. Review the models and self-assess the written answers below.
+        </p>
+      )}
       {!state && (
         <button
           className="btn btn-primary w-fit"
           type="button"
-          onClick={() => setState({ startedAt: Date.now(), answers: {}, essays: {}, checks: {}, submitted: false })}
+          onClick={() => {
+            const start = Date.now();
+            setNow(start);
+            setState({ startedAt: start, answers: {}, essays: {}, checks: {}, submitted: false });
+          }}
         >
           Start the clock
         </button>
@@ -149,7 +206,44 @@ export function MockPage() {
             <section key={rubric.id} className="panel p-5 grid gap-2">
               <h2 className="font-serif text-2xl">{rubric.title}</h2>
               <p>{rubric.prompt}</p>
+              {rubric.id === "w2" && (
+                <div className="overflow-auto">
+                  <table className="text-sm border-collapse">
+                    <caption className="text-left">Coverage matrix: x means the test executes the statement.</caption>
+                    <thead>
+                      <tr>
+                        <th className="p-2">Statement</th>
+                        {SAMPLE_Q3.tests.map((t) => (
+                          <th className="p-2" key={t}>
+                            {t}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {SAMPLE_Q3.statements.map((s, si) => (
+                        <tr key={s}>
+                          <th className="p-2">{s}</th>
+                          {SAMPLE_Q3.tests.map((t, ti) => (
+                            <td className="p-2 text-center border border-line" key={t}>
+                              {SAMPLE_Q3.covered[si][ti] ? "x" : "—"}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {rubric.id === "w3" && (
+                <details>
+                  <summary className="cursor-pointer">Question reference: code and numbered graph</summary>
+                  <pre className="overflow-auto text-sm py-3">{SNIPPETS[0].code}</pre>
+                  <CfgSvg snippet={SNIPPETS[0]} trace={null} />
+                </details>
+              )}
               <textarea
+                aria-label={`${rubric.title} answer`}
                 className="field min-h-28"
                 disabled={state.submitted || expired}
                 value={state.essays[rubric.id] ?? ""}
@@ -175,7 +269,14 @@ export function MockPage() {
           ))}
           <div className="flex flex-wrap gap-2">
             {!state.submitted && !expired && (
-              <button className="btn btn-primary" type="button" onClick={() => patch({ submitted: true })}>
+              <button
+                className="btn btn-primary"
+                type="button"
+                onClick={() => {
+                  if (window.confirm("Submit this attempt? Your answers will be locked for self-assessment."))
+                    patch({ submitted: true, submittedAt: Math.min(Date.now(), state.startedAt + DURATION) });
+                }}
+              >
                 Submit and reveal models
               </button>
             )}
@@ -183,8 +284,7 @@ export function MockPage() {
               className="btn"
               type="button"
               onClick={() => {
-                localStorage.removeItem(KEY);
-                setState(null);
+                if (window.confirm("Discard this attempt and all its answers?")) setState(null);
               }}
             >
               Discard attempt
@@ -192,7 +292,8 @@ export function MockPage() {
           </div>
           {score != null && (
             <p className="panel p-4">
-              Weighted score {score}/100. Section A is {mcqCorrect}/{mcqs.length}. Section B is {checksOn}/{checks.length} rubric marks. The real paper is marked by the instructor; this score is only your own reading of the key.
+              Weighted score {score}/100. Section A is {mcqCorrect}/{mcqs.length}. Section B is {checksOn}/{checks.length} rubric marks. The
+              real paper is marked by the instructor; this score is only your own reading of the key.
             </p>
           )}
         </>

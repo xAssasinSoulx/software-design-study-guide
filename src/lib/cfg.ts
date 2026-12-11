@@ -64,9 +64,9 @@ function traceExp(raw: Record<string, string>): TraceResult {
   try {
     let x = num(raw.x, "x");
     const n = num(raw.n, "n");
-    if (!Number.isInteger(n)) throw new Error("n should be an integer so z stays on the even/odd split.");
+    if (!Number.isSafeInteger(n)) throw new Error("n should be an integer so z stays on the even/odd split.");
     const nodeOrder: string[] = ["1"];
-    const edgeKeys: string[] = ["entry->1"];
+    const edgeKeys: string[] = ["1->2"];
     const branchesHit: string[] = [];
     let z = Math.abs(n);
     let r = 1;
@@ -103,6 +103,7 @@ function traceExp(raw: Record<string, string>): TraceResult {
     nodeOrder.push("6");
     r = r * x;
     if (n < 0) {
+      if (r === 0) throw new Error("The Python snippet raises ZeroDivisionError at node 7: division by zero.");
       edgeKeys.push("6->7");
       branchesHit.push("neg");
       nodeOrder.push("7");
@@ -124,7 +125,7 @@ function tracePrintSum(raw: Record<string, string>): TraceResult {
     const a = num(raw.a, "a");
     const b = num(raw.b, "b");
     const nodeOrder = ["1", "2"];
-    const edgeKeys = ["entry->1", "1->2"];
+    const edgeKeys = ["1->2"];
     const branchesHit: string[] = [];
     const result = a + b;
     let printed = "no colour (result is 0)";
@@ -227,9 +228,10 @@ function traceSum(raw: Record<string, string>): TraceResult {
       .filter(Boolean)
       .map((p) => num(p, "numbers"));
     const nodeOrder = ["1"];
-    const edgeKeys = ["entry->1"];
+    const edgeKeys = ["1->2"];
     const branchesHit: string[] = [];
     const length = parts.length;
+    if (length > 998) throw new Error("Use at most 998 values for an interactive trace.");
     let sum = 0;
     let i = 0;
     let guard = 0;
@@ -315,7 +317,7 @@ export const SNIPPETS: CfgSnippet[] = [
       { name: "n", placeholder: "2", hint: "integer exponent" },
     ],
     trace: traceExp,
-    note: "Eight nodes, same shape as the posted solution graph. The six branches are the three decisions, each with two outcomes. For {x = 1, n = 2} the node path is 1-2-3-4-2-6-8. That path takes four of the six outcomes. The posted key writes the coverage as 1/6.",
+    note: "Eight nodes, same shape as the posted solution graph. The six branches are the three decisions, each with two outcomes. For {x = 1, n = 2} the node path is 1-2-3-4-2-6-8. That path takes four of the six outcomes. The posted key writes the coverage as 1/6. Trace the code as written: for n = 0 it returns x, so it is not a correct general exponentiation implementation.",
   },
   {
     id: "printSum",

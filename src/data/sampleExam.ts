@@ -70,7 +70,7 @@ export const WALKTHROUGH: Walkthrough[] = [
     official:
       "Nodes: (1) z = abs(n), r = 1. (2) while z > 1. (3) if z % 2 == 0. (4) even body, back to 2. (5) odd body, back to 2. (6) r = r * x and the n < 0 test. (7) r = 1/r. (8) return. The path for n = 2 is 1-2-3-4-2-6-8. The key says there are 6 branches and the coverage is 1/6. Inputs: {x anything, n > 1}, {x anything, n < 1}, {x anything, n < 0}.",
     marking:
-      "Structure must match. The notes deduct 6 if the while is wrong, 5 if the first if/else is wrong, 4 if the second if is wrong. Counting the six decision outcomes, the n = 2 path takes four (while true, even, while false, n ≥ 0). The key as written says 1/6. Quote the key, and be able to show the path.",
+      "Structure must match. The notes deduct 6 if the while is wrong, 5 if the first if/else is wrong, 4 if the second if is wrong. Counting the six decision outcomes, the n = 2 path takes four (while true, even, while false, n ≥ 0). The key as written says 1/6. Use 4/6 for decision-outcome coverage and show the path; flag the conflicting key rather than treating 1/6 as the computed result.",
     variant: {
       prompt:
         "Fresh variant. For the same graph, which nodes does {x = 2, n = −3} visit, and which of the six decision outcomes does it take?",

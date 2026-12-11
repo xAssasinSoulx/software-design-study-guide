@@ -37,12 +37,34 @@ export function Dashboard() {
             ))}
           </div>
         )}
-        <p className="mt-3 text-sm text-ink/60">America/Toronto. The Winter 2022 paper’s 3-hour slot and TC AVIVA room do not apply.</p>
+        <p className="mt-3 text-sm text-ink/60">
+          America/Toronto. These logistics are transcribed in this guide; confirm your sitting in the course portal. The Winter 2022 paper’s
+          3-hour slot and TC AVIVA room do not apply.
+        </p>
       </section>
 
+      <section className="panel p-6 grid gap-3">
+        <p className="kicker">Start a study session</p>
+        <h2 className="font-serif text-2xl">Recall → explain → apply</h2>
+        <p>Start with ten questions prioritising mistakes and unseen material, write a comparison from memory, then apply it in a lab.</p>
+        <div className="flex flex-wrap gap-2">
+          <a className="btn btn-primary" href="#/quiz/focus">
+            10-question focus session
+          </a>
+          <a className="btn" href="#/compare">
+            Written recall
+          </a>
+          <a className="btn" href="#/labs/cfg">
+            Trace and test
+          </a>
+          <a className="btn" href="#/mock">
+            Timed mock
+          </a>
+        </div>
+      </section>
       <section className="panel p-6">
         <p className="kicker">Exam focus</p>
-        <h2 className="font-serif text-2xl mt-1">What the review slide actually lists</h2>
+        <h2 className="font-serif text-2xl mt-1">Review topics</h2>
         <ul className="mt-3 grid md:grid-cols-2 gap-2 text-sm">
           {[
             "OOP design principles",
@@ -58,7 +80,8 @@ export function Dashboard() {
           ))}
         </ul>
         <p className="mt-3 text-sm text-ink/75">
-          The sample paper also uses JUnit-style testing, SOLID, process models, and test prioritization. Weeks 9–12 on agents are in the notes and marked lower priority, because the review does not list them.
+          The sample paper also uses JUnit-style testing, SOLID, process models, and test prioritization. Weeks 9–12 on agents are in the
+          notes and marked lower priority, because the review does not list them.
         </p>
       </section>
 
@@ -70,7 +93,10 @@ export function Dashboard() {
       </section>
 
       <section>
-        <h2 className="font-serif text-2xl mb-3">Mastery</h2>
+        <h2 className="font-serif text-2xl mb-3">Practice progress</h2>
+        <p className="text-sm text-ink/70 mb-3">
+          Based on the question bank and self-rated cards; this is not a predicted exam grade. Include written practice in every session.
+        </p>
         <div className="grid md:grid-cols-2 gap-3">
           {MODULES.map((m) => {
             const score = mastery(m.id, progress.quiz, progress.cards);

@@ -73,7 +73,7 @@ export type StoredProgress = {
   theme: "light" | "dark";
   quiz: Record<string, { correct: boolean; attempts: number }>;
   missed: string[];
-  cards: Record<string, { box: number }>;
+  cards: Record<string, { box: number; dueAt?: number }>;
   notesRead: string[];
   labs: Record<string, number>;
   compares: string[];

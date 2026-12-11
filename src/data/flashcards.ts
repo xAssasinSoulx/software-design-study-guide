@@ -5,9 +5,9 @@ function c(id: string, module: ModuleId, front: string, back: string): Flashcard
 }
 
 export const FLASHCARDS: Flashcard[] = [
-  c("f-oop-1", "oop", "What is a class, in the OOP deck’s picture?", "A blueprint: fields plus methods. The file name matches the class name. Every class is an Object."),
+  c("f-oop-1", "oop", "What is a class, in the OOP deck’s picture?", "A blueprint describing fields and methods; an object is an instance. With javac, a public top-level class uses a matching file name. Object is the root of the class hierarchy."),
   c("f-oop-2", "oop", "public, protected, package, private", "Everywhere. Class, package, and subclasses. Class and package only. The declaring class only."),
-  c("f-oop-3", "oop", "Overload versus override", "Overload: same name, different signatures, one class, chosen by the compiler. Override: same signature, replaces the inherited method, chosen at runtime."),
+  c("f-oop-3", "oop", "Overload versus override", "Overload: same name, different parameter lists (including inherited methods), chosen by the compiler. Override: same signature, replaces the inherited method, chosen at runtime."),
   c("f-oop-4", "oop", "When does the deck want an interface?", "The methods are a small role, the class must extend something else, or none of the methods can be implemented. No instance fields, only constants."),
   c("f-oop-5", "oop", "Why is the Student home-address claim false?", "getHomeAddress returns the Address. A caller can mutate that object even though the field is private and has no setter."),
   c("f-oop-6", "oop", "OddballException extends RuntimeException. Must the caller catch it?", "No. It is unchecked. Extending RuntimeException is legal. Sample answer: none of the above."),
@@ -34,7 +34,7 @@ export const FLASHCARDS: Flashcard[] = [
   c("f-so-4", "solid", "I and D", "Do not force unused methods. Low coupling. Depend on abstractions, not concretions. A factory supplies the concrete object."),
 
   c("f-cr-1", "creational", "Singleton", "At most one instance and a global access point. Private constructor. Eager Logger, or lazy getInstance."),
-  c("f-cr-2", "creational", "Factory versus Abstract Factory", "Factory returns one product. Abstract Factory returns one of several factories, each building a related family. Do not mix Windows and Mac parts."),
+  c("f-cr-2", "creational", "Factory versus Abstract Factory", "A factory creation method returns a product. Abstract Factory exposes creation methods for a related family of products; a concrete factory supplies one family, such as Windows widgets. It need not return factories."),
   c("f-cr-3", "creational", "Builder versus Prototype (sample Q2d)", "Builder constructs a complex object step by step. Prototype copies an existing object so the client does not depend on its class."),
   c("f-cr-4", "creational", "Builder’s four roles", "Builder, ConcreteBuilder, Director, Product. The director runs the steps. HttpRequest.newBuilder()…build() is the SDK sketch."),
   c("f-cr-5", "creational", "Shallow versus deep copy", "Shallow copies the outer object and shares the inners. Deep clones the nested objects. p2 = p1 is only a second name."),

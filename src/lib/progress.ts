@@ -21,15 +21,53 @@ export function loadProgress(): StoredProgress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return emptyProgress();
-    const parsed = JSON.parse(raw) as Partial<StoredProgress>;
-    return { ...emptyProgress(), ...parsed, theme: parsed.theme === "dark" ? "dark" : "light" };
+    return normalizeProgress(JSON.parse(raw));
   } catch {
     return emptyProgress();
   }
 }
 
-export function saveProgress(p: StoredProgress) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+export function saveProgress(p: StoredProgress): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const object = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
+const count = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+const strings = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string"))] : []);
+
+export function normalizeProgress(value: unknown): StoredProgress {
+  const p = emptyProgress();
+  if (!object(value)) return p;
+  if (count(value.xp)) p.xp = value.xp;
+  if (count(value.streak)) p.streak = value.streak;
+  if (typeof value.lastStudyDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.lastStudyDate)) p.lastStudyDate = value.lastStudyDate;
+  p.theme = value.theme === "dark" ? "dark" : "light";
+  if (object(value.quiz))
+    p.quiz = Object.fromEntries(
+      Object.entries(value.quiz).filter(([, q]) => object(q) && typeof q.correct === "boolean" && count(q.attempts)),
+    ) as StoredProgress["quiz"];
+  if (object(value.cards))
+    p.cards = Object.fromEntries(
+      Object.entries(value.cards)
+        .filter(([, c]) => object(c) && count(c.box) && c.box <= 3)
+        .map(([id, c]) => {
+          const card = c as Record<string, unknown>;
+          return [id, { box: card.box, ...(count(card.dueAt) ? { dueAt: card.dueAt } : {}) }];
+        }),
+    ) as StoredProgress["cards"];
+  if (object(value.labs)) p.labs = Object.fromEntries(Object.entries(value.labs).filter(([, n]) => count(n))) as StoredProgress["labs"];
+  p.notesRead = strings(value.notesRead);
+  p.compares = strings(value.compares);
+  // Rebuild this derived list so corrupt/stale entries cannot hide missed answers.
+  p.missed = Object.entries(p.quiz)
+    .filter(([, q]) => !q.correct)
+    .map(([id]) => id);
+  return p;
 }
 
 export function todayKey(d = new Date()): string {
