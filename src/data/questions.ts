@@ -138,7 +138,7 @@ export const QUESTIONS: Question[] = [
     "Overloading and overriding differ because",
     [
       "Overloading changes the return type only.",
-      "Overloading is the same name with different signatures in one class. Overriding replaces an inherited method with the same signature.",
+      "Overloading uses the same name with different parameter lists, including inherited methods. Overriding supplies a subclass implementation of an inherited instance method.",
       "Both are resolved only at runtime.",
       "A final method can be overridden but not overloaded.",
     ],
@@ -570,9 +570,9 @@ export const QUESTIONS: Question[] = [
   mc(
     "cr-af",
     "creational",
-    "Abstract Factory is “one level higher” because",
+    "What distinguishes Abstract Factory from a factory that creates one product type?",
     [
-      "It returns one of several factories, and each factory builds a related family.",
+      "It provides creation methods for a family of related products without naming their concrete classes.",
       "It copies an object.",
       "It has only one method.",
       "It replaces Builder.",
@@ -1391,7 +1391,7 @@ export const QUESTIONS: Question[] = [
       "signals (NullPointerException) false",
     ],
     0,
-    "The question text says the array should not be null or empty. The key writes length >= 0, which every Java array already satisfies once it is non-null. Quote the key, and mention the question’s “non-empty” if you have room.",
+    "The question text says the array should not be null or empty. The key writes length >= 0, which every Java array already satisfies once it is non-null. That is a transcription question, not a soundness endorsement. A non-empty requirement needs length > 0.",
   ),
   mc(
     "jm-heap-e",

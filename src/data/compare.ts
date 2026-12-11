@@ -129,7 +129,7 @@ export const COMPARES: ComparePair[] = [
     source: "Creational deck",
     prompt: "What is the difference between Factory and Abstract Factory?",
     modelAnswer:
-      "The slides call Abstract Factory one level higher. A factory returns one of several related products (NameFactory returns a Namer). An abstract factory returns one of several factories, and each of those factories builds a family of products that belong together, such as a Windows button with a Windows checkbox.",
+      "A factory creation method returns a product (NameFactory returns a Namer). Abstract Factory exposes creation methods for several related product types. A WindowsFactory produces a Windows button and a Windows checkbox through shared product interfaces. Selecting the concrete factory is a separate setup step; Abstract Factory need not return other factories.",
     keyPoints: [
       "The point of the family is to avoid mixing products from different families.",
       "Builder is the other neighbour: one complex object, step by step, rather than a family.",
@@ -264,7 +264,7 @@ export const COMPARES: ComparePair[] = [
     source: "OOP deck",
     prompt: "What is the difference between overloading and overriding?",
     modelAnswer:
-      "Overloading is several methods with the same name and different signatures in one class. The compiler picks. Overriding replaces an inherited method that has the same signature. The runtime type of the receiver picks. A final method can be overloaded in spirit by other signatures, but it cannot be overridden.",
+      "Overloading uses the same name with different parameter lists; inherited methods can participate. The compiler picks. Overriding replaces an inherited method that has the same signature. The runtime type of the receiver picks. A final method can be overloaded in spirit by other signatures, but it cannot be overridden.",
     keyPoints: [
       "Polymorphism on the slides is “program in the general,” which is overriding.",
       "Inheritance is transitive and single for classes.",

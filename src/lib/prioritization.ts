@@ -81,7 +81,7 @@ export function bestNext(m: CoverageMatrix, chosen: string[]): Gain[] {
 
 export type StepCheck = { test: string; gain: number; optimal: boolean; tiedWith: string[] };
 
-/** An order is optimal when every pick is among the tests with maximum new coverage. */
+/** Checks the greedy rule at each step, not global optimality of a test suite. */
 export function checkAdditional(m: CoverageMatrix, order: string[]): { ok: boolean; steps: StepCheck[]; reason?: string } {
   if (new Set(order).size !== order.length) {
     return { ok: false, steps: [], reason: "A test appears more than once." };

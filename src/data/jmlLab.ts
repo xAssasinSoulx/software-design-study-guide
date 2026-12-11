@@ -16,7 +16,7 @@ export const CONTRACTS: ContractProblem[] = [
     id: "heap",
     title: "HeapSort.heapify and sort",
     source: "W22 sample Q5",
-    ask: "Select every clause that matches the posted key. A loop invariant is still correct if the key wrote requires in front of it.",
+    ask: "Historical-key comparison only: select clauses transcribed from the sample key. Matching the key does not make a clause sound. Read the corrections below before using these in a contract.",
     code: `public static void heapify(int[] arr, final int i, final int len) {
   int j = i;
   while (true) {
@@ -32,12 +32,12 @@ export const CONTRACTS: ContractProblem[] = [
 }
 public static void sort(int[] arr) { /* build heap, then extract */ }`,
     clauses: [
-      { id: "a", text: "requires arr != null && arr.length >= 0;", good: true, why: "Posted precondition. The question also says the array should not be empty." },
+      { id: "a", text: "requires arr != null && arr.length >= 0;", good: true, why: "Key wording only: length >= 0 allows an empty array. Non-empty requires length > 0." },
       { id: "b", text: "requires arr == null;", good: false, why: "That is the opposite of the precondition." },
-      { id: "c", text: "requires i < arr.length && i >= 0;", good: true, why: "Posted bound on i. The question text says ≤ length; the key uses <." },
-      { id: "d", text: "requires len < arr.length && len >= 0;", good: true, why: "Posted bound on len." },
-      { id: "e", text: "loop_invariant \\forall int k; j < k <= len/2; arr[(k-1)/2] >= arr[2*k+1];", good: true, why: "Parent at least the left child, for indices still ahead of j." },
-      { id: "f", text: "loop_invariant \\forall int k; j < k <= len/2; arr[(k-1)/2] >= arr[2*k+2];", good: true, why: "The same claim for the right child." },
+      { id: "c", text: "requires i < arr.length && i >= 0;", good: true, why: "Key wording only: this body uses arr[i-1], so i=0 is unsafe; the intended one-based range is 1 <= i && i <= len." },
+      { id: "d", text: "requires len < arr.length && len >= 0;", good: true, why: "Key wording only: len may equal arr.length for the full heap; a non-empty heap uses 1 <= len && len <= arr.length." },
+      { id: "e", text: "loop_invariant \\forall int k; j < k <= len/2; arr[(k-1)/2] >= arr[2*k+1];", good: true, why: "Key wording only: it mixes index conventions and may read beyond the array. Do not use it as a verified invariant." },
+      { id: "f", text: "loop_invariant \\forall int k; j < k <= len/2; arr[(k-1)/2] >= arr[2*k+2];", good: true, why: "Key wording only: a right-child expression also needs a bounds guard. This is not a verified invariant." },
       { id: "g", text: "ensures \\forall int k, j; 0 <= k < j < arr.length; arr[k] >= arr[j];", good: true, why: "Non-increasing order after sort." },
       { id: "h", text: "ensures arr.length == 0;", good: false, why: "Sort must not throw the elements away." },
     ],
@@ -55,7 +55,7 @@ void heapify(int[] arr, int i, int len) {
   @*/
 void sort(int[] arr)`,
     explanation:
-      "The key writes requires in front of the loop invariants. Use loop_invariant, which is what the formula sheet names. Part (f) is a permutation idea: every remaining element was already in the array. The key’s contains formula is incomplete as a multiset proof, but it is the sentence they posted.",
+      "Historical transcription, not executable verified JML. requires is a method precondition; loop_invariant must hold at loop entry and be preserved. The displayed body uses one-based heap positions with arr[j-1], but the key mixes index conventions and may access out of bounds. Its >= comparisons also conflict with this min-heap body. Java arrays have no contains method; \\old(arr) preserves the reference, not a snapshot of its elements. A sorting contract needs order AND preservation of each value’s multiplicity, comparing pre-state element values. See the correction panel on the cheat sheet.",
   },
   {
     id: "debit",
@@ -77,7 +77,7 @@ void sort(int[] arr)`,
   @*/
 public int debit(int amount)`,
     explanation:
-      "If the precondition fails, behaviour is undefined. A weaker legal postcondition on the same slide is balance <= \\old(balance), and a vacuous one is ensures true. Stronger tells the caller more.",
+      "If the precondition fails, this specification gives the caller no guarantee; that does not remove Java’s runtime semantics. A weaker legal postcondition on the same slide is balance <= \\old(balance), and a vacuous one is ensures true. Stronger tells the caller more.",
   },
   {
     id: "max",
@@ -133,17 +133,22 @@ public void withdraw(int amt)`,
     id: "search",
     title: "binary_search result",
     source: "CFG exercise method, contract in the exam’s quantifier style",
-    ask: "Select the postconditions for a search that returns an index of target, or −1 when the target is absent. Assume the array is sorted.",
+    ask: "Select the clauses for a read-only binary search on a non-null, sorted array, returning a valid matching index or −1 when absent.",
     code: `int binary_search(int a[], int target) { /* low, high, middle, return middle or -1 */ }`,
     clauses: [
       { id: "a", text: "requires a != null;", good: true, why: "The array is read." },
       { id: "b", text: "ensures \\result == -1 ==> (\\forall int i; 0 <= i && i < a.length; a[i] != target);", good: true, why: "−1 means the target is nowhere. ==> is on the formula sheet." },
-      { id: "c", text: "ensures \\result >= 0 ==> a[\\result] == target;", good: true, why: "A non-negative result is an index of the target." },
+      { id: "c", text: "ensures \\result >= 0 ==> a[\\result] == target;", good: true, why: "Together with the result bounds, a non-negative result identifies the target safely." },
+      { id: "f", text: "ensures -1 <= \\result && \\result < a.length;", good: true, why: "Excludes -2 and out-of-range indices, which the implications alone fail to exclude." },
+      { id: "g", text: "requires (\\forall int i; 0 <= i && i < a.length - 1; a[i] <= a[i+1]);", good: true, why: "Binary search requires sorted input." },
+      { id: "h", text: "assignable \\nothing;", good: true, why: "Search does not modify the array or other pre-existing state." },
       { id: "d", text: "ensures \\result == a.length + 5;", good: false, why: "That index does not exist." },
       { id: "e", text: "assignable a[*];", good: false, why: "Search does not write the array." },
     ],
     model: `/*@ requires a != null;
+    requires (\\forall int i; 0 <= i && i < a.length - 1; a[i] <= a[i+1]);
     assignable \\nothing;
+    ensures -1 <= \\result && \\result < a.length;
     ensures \\result >= 0 ==> a[\\result] == target;
     ensures \\result == -1 ==> (\\forall int i; 0 <= i < a.length; a[i] != target);
   @*/`,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MODULES } from "./data/modules";
 import { levelFor } from "./lib/progress";
 import { searchAll, type Hit } from "./lib/search";
@@ -21,11 +21,12 @@ function route(): string {
 export function App() {
   const [path, setPath] = useState(route);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { progress, setTheme } = useProgress();
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const { progress, setTheme, storageAvailable } = useProgress();
   const level = levelFor(progress.xp);
 
   useEffect(() => {
-    const onHash = () => setPath(route());
+    const onHash = () => { setPath(route()); setNavigationOpen(false); window.scrollTo(0, 0); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -52,17 +53,31 @@ export function App() {
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]">
-      <aside className="md:sticky md:top-0 md:h-screen overflow-y-auto border-b md:border-b-0 md:border-r border-line bg-card/80 px-4 py-4">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn"
+        href="#study-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("study-content")?.focus();
+        }}
+      >
+        Skip to study content
+      </a>
+      <aside className="study-sidebar md:sticky md:top-0 md:h-screen overflow-y-auto border-b md:border-b-0 md:border-r border-line bg-card/80 px-4 py-4">
         <a href="#/" className="block">
           <p className="kicker">EECS 3311 A · Fall 2026</p>
           <p className="font-serif text-2xl leading-tight mt-1">Software Design</p>
         </a>
         <p className="mt-3 text-sm text-ink/70">
           Level {level.level} · {level.name}
-          <span className="block text-xs">{progress.xp} XP · streak {progress.streak}</span>
+          <span className="block text-xs">
+            {progress.xp} XP · streak {progress.streak}
+          </span>
         </p>
-        <nav className="mt-4 grid gap-1 text-sm" aria-label="Primary">
+        <button className="btn md:hidden mt-3" aria-controls="primary-navigation" aria-expanded={navigationOpen} onClick={() => setNavigationOpen((open) => !open)}>{navigationOpen ? "Close navigation" : "Browse study topics"}</button>
+        <nav id="primary-navigation" className={`mt-4 gap-1 text-sm ${navigationOpen ? "grid" : "hidden"} md:grid`} aria-label="Primary">
           <Nav href="#/" label="Dashboard" />
+          <Nav href="#/quiz/focus" label="Focus session" />
           <Nav href="#/quiz" label="Quiz arena" />
           <Nav href="#/quiz/missed" label="Missed questions" />
           <Nav href="#/mock" label="Mock final" />
@@ -82,7 +97,7 @@ export function App() {
           ))}
         </nav>
       </aside>
-      <div>
+      <div className="min-w-0">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur">
           <button className="btn" type="button" onClick={() => setSearchOpen(true)}>
             Search <span className="text-xs font-mono text-ink/60">/</span>
@@ -101,7 +116,12 @@ export function App() {
             </button>
           </div>
         </header>
-        <main className="px-4 py-6 md:px-8 max-w-5xl" key={path}>
+        <main id="study-content" tabIndex={-1} className="px-4 py-6 md:px-8 max-w-5xl min-w-0" key={path}>
+          {!storageAvailable && (
+            <p role="status" className="panel p-3 mb-4">
+              Browser storage is unavailable. You can study, but progress may be lost when you close this tab.
+            </p>
+          )}
           {page}
         </main>
       </div>
@@ -112,9 +132,13 @@ export function App() {
 
 function Nav({ href, label }: { href: string; label: string }) {
   const current = route().split("?")[0];
-  const active = href === "#/" ? current === "/" : current === href.slice(1) || current.startsWith(`${href.slice(1)}/`);
+  const active = current === href.slice(1);
   return (
-    <a href={href} className={`rounded-lg px-2 py-1 ${active ? "bg-crimson/10 text-crimson" : "hover:bg-ink/5"}`}>
+    <a
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`rounded-lg px-2 py-1 ${active ? "bg-crimson/10 text-crimson" : "hover:bg-ink/5"}`}
+    >
       {label}
     </a>
   );
@@ -145,21 +169,46 @@ function renderPage(path: string) {
 function SearchModal({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState("");
   const hits = useMemo(() => searchAll(q), [q]);
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    dialog.current?.querySelector<HTMLInputElement>("input")?.focus();
+    return () => previous?.focus();
+  }, []);
   return (
     <div className="fixed inset-0 z-40 bg-ink/40 p-4" onClick={onClose} role="presentation">
       <div
         className="panel mx-auto mt-16 max-w-xl p-4"
+        ref={dialog}
         role="dialog"
+        aria-modal="true"
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const elements = dialog.current?.querySelectorAll<HTMLElement>("input, button, a[href]");
+          if (!elements?.length) return;
+          const first = elements[0],
+            last = elements[elements.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
         aria-label="Search the study guide"
         onClick={(event) => event.stopPropagation()}
       >
         <input
-          autoFocus
+          aria-label="Search notes, questions, and labs"
           className="field"
           placeholder="Search notes, questions, labs…"
           value={q}
           onChange={(event) => setQ(event.target.value)}
         />
+        <button className="btn mt-2" onClick={onClose}>
+          Close search
+        </button>
         <ul className="mt-3 max-h-80 overflow-auto divide-y divide-line">
           {hits.map((hit, index) => (
             <li key={`${hit.href}-${hit.title}-${index}`}>

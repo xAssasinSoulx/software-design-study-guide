@@ -6,6 +6,14 @@ export function CheatSheet() {
         <h1 className="font-serif text-4xl">JML cheat sheet</h1>
         <p className="text-ink/75">Learn the boxed half until you can rewrite it. The lower half is lecture material that was not on that one-page sheet.</p>
       </header>
+      <section className="panel p-5 grid gap-2">
+        <h2 className="font-serif text-2xl">Common traps to understand</h2>
+        <p><code>\old(arr)</code> is the old array reference, not a copy of its contents. <code>\old(arr[i])</code> evaluates that element in the pre-state. Java arrays do not have a <code>contains</code> method.</p>
+        <p>Sorting needs both order and a permutation condition. Membership alone loses duplicates: [1, 1, 2] and [1, 2, 2] have the same distinct members but different multiplicities.</p>
+        <p>A failed precondition means the contract makes no guarantee for that call. A loop invariant must hold initially and survive each iteration; renaming an incorrect formula does not fix it.</p>
+        <p>The heap sample key is kept as a historical transcription in the lab. Its non-empty bounds, child indices, and heap direction need correction before use as a specification.</p>
+        <p className="text-sm">References: <a className="underline" href="https://www.openjml.org/tutorial/OldAndOrdering">OpenJML pre-state expressions</a>, <a className="underline" href="https://www.openjml.org/tutorial/Loops">loop specifications</a>, <a className="underline" href="https://www.openjml.org/tutorial/FrameConditions">frame conditions</a>.</p>
+      </section>
       <section className="panel p-5">
         <h2 className="font-serif text-2xl">On the exam formula sheet</h2>
         <ul className="mt-3 space-y-2">
